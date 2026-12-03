@@ -12,6 +12,9 @@ chrome.runtime.sendMessage({ enabled: true }, (ids) => {
   if (ids.includes("minus-ai") && q && !/-ai$/i.test(q)) p.set("q", `${q} -ai`);
   if (ids.includes("ruleset")) {
     if (p.get("udm") === "26") p.set("udm", "48");
+    // AI Mode sent by the browser itself (address bar, @aimode), not a click on Google's tab
+    else if (p.get("udm") === "50" && ["source", "sourceid"].some((k) => p.get(k)?.startsWith("chrome")))
+      p.set("udm", "14");
     else if (!p.has("udm") && !p.has("tbm") && p.has("q")) p.set("udm", "14");
   }
 
