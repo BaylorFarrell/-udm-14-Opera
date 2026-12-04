@@ -21,8 +21,10 @@ async function apply(id, on) {
   if (id === "ruleset") await chrome.action.setIcon({ path: iconPaths(on) });
 }
 
+// purge has no manifest default (its stylesheet is registered at runtime), so it defaults on here
+// until the user saves a choice.
 chrome.runtime.onInstalled.addListener(async () => {
-  for (const [id, on] of Object.entries(await chrome.storage.local.get())) await apply(id, on);
+  for (const [id, on] of Object.entries({ purge: true, ...(await chrome.storage.local.get()) })) await apply(id, on);
 });
 
 chrome.runtime.onStartup.addListener(async () => {
