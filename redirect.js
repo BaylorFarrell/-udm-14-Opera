@@ -15,7 +15,7 @@ chrome.runtime.sendMessage({ enabled: true }, (ids) => {
     // AI Mode sent by the browser itself (address bar, @aimode), not a click on Google's tab
     else if (p.get("udm") === "50" && ["source", "sourceid"].some((k) => p.get(k)?.startsWith("chrome")))
       p.set("udm", "14");
-    else if (!p.has("udm") && !p.has("tbm") && p.has("q")) p.set("udm", "14");
+    else if (!p.has("udm") && !p.has("tbm") && (p.has("q") || location.pathname === "/")) p.set("udm", "14");
   }
 
   // Never redirect to the same URL twice in a row, so a server that drops our change
