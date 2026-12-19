@@ -94,7 +94,7 @@ chrome.runtime.sendMessage({ enabled: true }, (ids) => {
   }
   if (new URLSearchParams(location.search).get("udm") === "14") {
     document.addEventListener("click", (e) => {
-      if (e.target.closest('[data-lhsb="new"]')) {
+      if (e.target.closest('[data-lhsb="new"], [jscontroller="r8E4Ze"] [jsname="gGP3ve"]')) {
         e.stopImmediatePropagation();
         e.preventDefault();
         const u = new URL(location.href);
