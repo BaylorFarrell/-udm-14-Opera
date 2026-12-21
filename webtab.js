@@ -92,9 +92,9 @@ chrome.runtime.sendMessage({ enabled: true }, (ids) => {
     hideMinusAi();
     addEventListener("pageshow", () => setTimeout(hideMinusAi));
   }
-  if (new URLSearchParams(location.search).get("udm") === "14") {
+  if (ids.includes("ruleset")) {
     document.addEventListener("click", (e) => {
-      if (e.target.closest('[data-lhsb="new"], [jscontroller="r8E4Ze"] [jsname="gGP3ve"]')) {
+      if (e.target.closest('[data-lhsb="new"], [jscontroller="r8E4Ze"] [jsname="gGP3ve"], [jscontroller="r8E4Ze"] [jsaction*="|tKgsle"]')) {
         e.stopImmediatePropagation();
         e.preventDefault();
         const u = new URL(location.href);
