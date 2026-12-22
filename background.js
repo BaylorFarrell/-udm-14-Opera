@@ -1,30 +1,34 @@
-const CSS = { purge: "purge.css", "all-tab": "alltab.css" };
+const CSS = { purge: "purge.css", "all-tab": "alltab.css", ads: "ads.css" };
 
 const iconPaths = (on) =>
   Object.fromEntries(
     [16, 32, 48, 128].map((s) => [s, `/images/icon-${s}${on ? "" : "-off"}.png`])
   );
 
+async function applyCss(id, on) {
+  const has = (await chrome.scripting.getRegisteredContentScripts({ ids: [id] })).length > 0;
+  if (on && !has)
+    await chrome.scripting.registerContentScripts([
+      { id, css: [CSS[id]], matches: chrome.runtime.getManifest().host_permissions, runAt: "document_start" },
+    ]);
+  else if (!on && has) await chrome.scripting.unregisterContentScripts({ ids: [id] });
+}
+
 async function apply(id, on) {
-  if (id in CSS) {
-    const has = (await chrome.scripting.getRegisteredContentScripts({ ids: [id] })).length > 0;
-    if (on && !has)
-      await chrome.scripting.registerContentScripts([
-        { id, css: [CSS[id]], matches: chrome.runtime.getManifest().host_permissions, runAt: "document_start" },
-      ]);
-    else if (!on && has) await chrome.scripting.unregisterContentScripts({ ids: [id] });
-    return;
-  }
+  if (id in CSS) return applyCss(id, on);
   await chrome.declarativeNetRequest.updateEnabledRulesets(
     on ? { enableRulesetIds: [id] } : { disableRulesetIds: [id] }
   );
-  if (id === "ruleset") await chrome.action.setIcon({ path: iconPaths(on) });
+  if (id === "ruleset") {
+    await applyCss("ads", on); // sponsored results are hidden while the switch is on
+    await chrome.action.setIcon({ path: iconPaths(on) });
+  }
 }
 
-// purge has no manifest default (its stylesheet is registered at runtime), so it defaults on here
-// until the user saves a choice.
+// Stylesheets are registered at runtime, so they have no manifest default: the switch (for ads.css)
+// and purge default on here until the user saves a choice.
 chrome.runtime.onInstalled.addListener(async () => {
-  for (const [id, on] of Object.entries({ purge: true, ...(await chrome.storage.local.get()) })) await apply(id, on);
+  for (const [id, on] of Object.entries({ ruleset: true, purge: true, ...(await chrome.storage.local.get()) })) await apply(id, on);
 });
 
 chrome.runtime.onStartup.addListener(async () => {
