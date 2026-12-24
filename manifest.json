@@ -1,7 +1,7 @@
 {
   "name": "&udm=14: Remove Google AI Overviews & AI Mode",
   "description": "Removes AI Overviews and AI Mode from Google Search. Turn on \"Allow access to search page results\" or it can't work.",
-  "version": "2.6",
+  "version": "2.7",
   "manifest_version": 3,
   "action": {
     "default_popup": "popup/popup.html",
